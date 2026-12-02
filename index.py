@@ -52,4 +52,4 @@ def router(path):
     q = request.args.get("q", "")
     if q.strip():
         return jsonify(find_similar(q))
-    return jsonify({"message": "Use GET /search?q=your topic or POST /similar with text or keywords"})
+    return jsonify({"message": "Use GET /search?q=your topic or POST /similar with text or keywords", "debug_url": request.url, "debug_args": dict(request.args)})
