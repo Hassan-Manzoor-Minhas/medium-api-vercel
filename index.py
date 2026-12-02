@@ -40,21 +40,19 @@ def find_similar(query, k=10):
 
 app = Flask(__name__)
 
-@app.route("/")
-def home():
+@app.route("/", defaults={"path": ""}, methods=["GET", "POST"])
+@app.route("/<path:path>", methods=["GET", "POST"])
+def router(path):
+    p = path.strip("/")
+    if p.endswith("search"):
+        q = request.args.get("q", "")
+        if not q.strip():
+            return jsonify({"error": "Provide q"}), 400
+        return jsonify(find_similar(q))
+    if p.endswith("similar"):
+        data = request.get_json(silent=True) or {}
+        query = (data.get("text") or "") + " " + " ".join(data.get("keywords") or [])
+        if not query.strip():
+            return jsonify({"error": "Provide text or keywords"}), 400
+        return jsonify(find_similar(query))
     return jsonify({"message": "Use GET /search?q=your topic or POST /similar with text or keywords"})
-
-@app.route("/search")
-def search():
-    q = request.args.get("q", "")
-    if not q.strip():
-        return jsonify({"error": "Provide q"}), 400
-    return jsonify(find_similar(q))
-
-@app.route("/similar", methods=["POST"])
-def similar():
-    data = request.get_json(silent=True) or {}
-    query = (data.get("text") or "") + " " + " ".join(data.get("keywords") or [])
-    if not query.strip():
-        return jsonify({"error": "Provide text or keywords"}), 400
-    return jsonify(find_similar(query))
